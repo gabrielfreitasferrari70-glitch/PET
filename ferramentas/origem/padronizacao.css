@@ -105,3 +105,11 @@ main .empty h2:not(#_) { font-size: 24px; line-height: 1.25; }
 .com-linha .contagem:not(#_) { order: -1; justify-self: end; margin-top: calc(-1 * var(--esp-4)); font-size: 13px; }
 .com-linha > label:not(#_) { width: 100%; }
 main .button:not(#_) { line-height: 1.6; }
+
+/* Rodape: a coluna Explore tem a largura dos proprios links, para nenhum quebrar em duas linhas */
+@media (min-width:761px) {
+  .footer-main:not(#_) { grid-template-columns: minmax(0, 1.7fr) auto minmax(0, 1fr); }
+  .footer-main > :nth-child(2):not(#_) { grid-template-columns: repeat(2, max-content); }
+}
+/* Botao do carrossel da pagina inicial com a altura minima de toque */
+.hm-slide figcaption a:not(#_) { min-height: var(--toque); }

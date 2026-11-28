@@ -3,7 +3,7 @@
 A ordem segue o que a comunidade procura primeiro: Atendimento, Aprender, YouTube, Projetos e O PET.
 Rode por ultimo, depois de gerar-projetos.py e gerar-ciclo.py:  python3 ferramentas/aplicar-navegacao.py
 """
-import glob, html, os, re
+import glob, html, json, os, re
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECOES = [  # (chave, nome no menu, endereco, prefixos das paginas que pertencem a ela)
@@ -19,6 +19,7 @@ NOMES = {'404.html': 'Página não encontrada', 'comunidade/index.html': 'Tirar 
          'projetos/curso-aph/index.html': 'Curso de APH', 'de-jaleco-e-fone/index.html': 'De Jaleco e Fone', 'fato-ou-fake/index.html': 'Fato ou Fake',
          'voce-perguntou/index.html': 'Você perguntou', 'acao/acuidade-visual/index.html': 'Teste de visão na escola', 'youtube/index.html': 'Vídeos'}
 DUVIDA = '/comunidade/?tipo=duvida'
+SITE = 'https://pet-conecta.vercel.app'
 
 
 def secao(rel):
@@ -91,6 +92,28 @@ for caminho in paginas:
         trilha = "<nav class='wrap trilha' aria-label='Você está aqui'><ol>" + ''.join(itens) + "</ol></nav>"
         h, n4 = re.subn(r"(<main id=(['\"])conteudo\2[^>]*>)", lambda m: m.group(1) + trilha, h, count=1)
         assert n4 == 1, rel
+    # A barra do menu e o cabecalho da pagina para leitores de tela (o <header> antigo fica escondido)
+    h, n5 = re.subn(r"<div class=(['\"])header editorial-nav\1(?: role=\1banner\1)?>", lambda m: f"<div class={m.group(1)}header editorial-nav{m.group(1)} role={m.group(1)}banner{m.group(1)}>", h, count=1)
+    assert n5 == 1, rel + ' sem barra do menu'
+    # O botao flutuante "Fale com o PET" fica dentro do rodape, para estar numa regiao da pagina (leitores de tela)
+    m = re.search(r"<a class=(['\"])fale-flutuante\1.*?</a>", h, flags=re.S)
+    if m and h.find('</footer>') < m.start():
+        h = h[:m.start()] + h[m.end():]
+        h = h.replace('</footer>', m.group(0) + '</footer>', 1)
+    # Dados para buscadores: nome do site na pagina inicial e a mesma trilha (Inicio > Secao > Pagina) nas demais
+    h = re.sub(r"<script type=(['\"])application/ld\+json\1>.*?</script>", '', h, flags=re.S)
+    dados = None
+    if rel == 'index.html':
+        dados = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'PET Conecta', 'url': SITE + '/', 'inLanguage': 'pt-BR'}
+    elif rel != '404.html':
+        caminho_trilha = re.findall(r"<li(?: aria-current='page')?>(?:<a href='([^']*)'>)?([^<]*)", trilha)
+        dados = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': html.unescape(n), 'item': SITE + (u or '/' + rel[:-len('index.html')])}
+            for i, (u, n) in enumerate(caminho_trilha)]}
+    if dados:
+        bloco = "<script type='application/ld+json'>" + json.dumps(dados, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
+        h, n6 = re.subn(r'</head>', lambda m: bloco + '</head>', h, count=1)
+        assert n6 == 1, rel + ' sem head'
     assert n1 == n2 == 1, rel + ' sem menu'
     assert n3 == 1, rel + ' sem botao'
     if h != original:
