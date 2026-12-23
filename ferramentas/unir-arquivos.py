@@ -9,8 +9,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGEM = os.path.join(RAIZ, 'ferramentas', 'origem')
 # A ordem e a da cascata: fontes, base, ajustes e por fim o pet-padrao.
 CSS = ('fonts.css', 'styles.css', 'pet-plus.css', 'pet-editorial-base.css', 'pet-v2.css', 'pet-v3.css', 'pet-editorial.css',
-       'privacy.css', 'podcast.css', 'pet-extra.css', 'youtube.css', 'pet-padrao.css', 'design-system.css', 'interativos.css', 'distribuicao.css', 'ciclo.css', 'petiano.css', 'padronizacao.css', 'cuidar.css', 'trilha.css', 'opet.css')
-JS = ('portal.js', 'privacy.js', 'medir.js')
+       'privacy.css', 'podcast.css', 'pet-extra.css', 'youtube.css', 'pet-padrao.css', 'design-system.css', 'interativos.css', 'distribuicao.css', 'ciclo.css', 'petiano.css', 'padronizacao.css', 'cuidar.css', 'trilha.css', 'opet.css', 'celular.css')
+JS = ('portal.js', 'privacy.js', 'medir.js', 'celular.js')
 AVISO = '/* Gerado por ferramentas/unir-arquivos.py. Nao edite aqui. */\n'
 
 
