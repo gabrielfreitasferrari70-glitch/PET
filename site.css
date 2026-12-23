@@ -2164,6 +2164,7 @@ html[data-reading-theme="dark"] { --fi-caneta: #9ad2f5; --fi-tinta: #1c4fa1; --f
 @media (max-width: 760px) {
   :root { --ritmo-secao: var(--esp-6); }
   html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: clip; }
   :root:not(#_):not(#_) :is(a, button, summary, label, select) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
   
