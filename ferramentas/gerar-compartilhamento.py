@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://pet-conecta.vercel.app'
 FONTES = os.path.join(RAIZ, 'ferramentas', 'fontes')
-SECOES = {'projetos': 'Projeto', 'aprender': 'Aprender', 'colecoes': 'Coleção', 'publicacoes': 'Publicações', 'o-pet': 'O PET',
+SECOES = {'projetos': 'Projeto', 'aprender': 'Aprender', 'cuidar-e-aprender': 'Comunidade', 'colecoes': 'Coleção', 'publicacoes': 'Publicações', 'o-pet': 'O PET',
           'de-jaleco-e-fone': 'Podcast', 'youtube': 'YouTube', 'agenda': 'Agenda', 'redes': 'Nas redes', 'comunidade': 'Participação',
           'participar': 'Participação', 'seja-petiano': 'Processo seletivo', 'doar': 'Atendimento', 'encaminhado': 'Atendimento', 'para-o-pet': 'O PET', 'privacidade': 'Transparência', 'termos': 'Transparência', 'saude-em-dia': 'Ferramenta', 'fato-ou-fake': 'Ferramenta'}
 CLARO, MENTA, SUAVE, ACENTO = '#ffffff', '#d6f2ea', '#9fd3c6', '#45dccb'

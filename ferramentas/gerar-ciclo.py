@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera as paginas do ciclo de alcance e as paginas das secoes a partir de comunidade/index.html:
-   /atendimento/  /leve-o-pet/  /acao/acuidade-visual/  /voce-perguntou/  /alcance/
+   /leve-o-pet/  /acao/acuidade-visual/  /voce-perguntou/  /alcance/
    /imprimir/ (papel e cartaz com QR code)
 Edite os textos aqui e rode:  python3 ferramentas/gerar-ciclo.py
 Precisa do pacote qrcode:  pip install qrcode
@@ -26,27 +26,6 @@ def qr(url, rotulo):
 
 URL_PAPEL = SITE + '/acao/acuidade-visual/?c=papel-visao'
 URL_CARTAZ = SITE + '/?c=cartaz'
-
-ATENDIMENTO = f"""<div class='wrap page-intro'><span class='eyebrow'>ATENDIMENTO</span><h1>Participe de uma ação, tire uma dúvida ou chame o PET.</h1><p class='intro-description'>Tudo o que a comunidade pode buscar junto aos estudantes de Medicina da UFMT. É gratuito.</p></div>
-<div class='wrap cx'>
-<section class='ap-guia' aria-labelledby='at-t'><h2 id='at-t'>O que você precisa?</h2><div class='ap-guia-grid'>
-<a href='/agenda/'><strong>Ver as próximas ações</strong><span>Datas e locais das ações abertas à comunidade.</span></a>
-<a href='/projetos/trote-solidario/'><strong>Doar sangue ou medula</strong><span>Campanha com o MT Hemocentro: quem pode doar e quando.</span></a>
-<a href='/acao/acuidade-visual/'><strong>Meu filho fez o teste de visão</strong><span>O que o papel quer dizer e o que fazer agora.</span></a>
-<a href='/comunidade/?tipo=duvida'><strong>Tirar uma dúvida de saúde</strong><span>A pergunta não é publicada e a resposta chega pelo seu contato.</span></a>
-<a href='/leve-o-pet/'><strong>Levar o PET até você</strong><span>Escolas, unidades de saúde e grupos de bairro pedem uma ação.</span></a>
-<a href='/qr/'><strong>Veio por um QR code ou link?</strong><span>O que cada papel, cartaz ou link do PET traz.</span></a>
-<a href='/encaminhado/'><strong>Fui encaminhado, e agora?</strong><span>O caminho do papel do PET até a consulta pelo SUS.</span></a>
-<a href='/doar/'><strong>Doar sangue ou medula</strong><span>Veja se pode doar hoje e como agendar no MT Hemocentro.</span></a>
-</div></section>
-<section class='cx-sec cx-dica' aria-labelledby='pv-papel'><div><span class='eyebrow'>DEPOIS DE UMA AÇÃO</span><h2 id='pv-papel'>Veio por um QR code ou link?</h2><p>Veja o que cada papel, cartaz ou link do PET traz, como ler o QR code com o celular e o que fazer se ele não abrir.</p></div><a class='button secondary' href='/qr/'>Entender o QR code <span aria-hidden='true'>→</span></a></section>
-<section class='cx-sec' aria-labelledby='pv-ciclo'><h2 id='pv-ciclo'>Como o PET chega até você</h2><p>Cada ação tem um antes, um durante e um depois. O site liga os três.</p><ol class='cx-ciclo'>
-<li><b>Antes</b><strong>A comunidade chama</strong><span>Escolas, unidades de saúde e grupos de bairro pedem uma ação. Qualquer pessoa vota nos temas.</span><a class='text-link' href='/leve-o-pet/'>Pedir uma ação →</a></li>
-<li><b>Durante</b><strong>A ação tem a sua página</strong><span>O papel entregue no dia traz um QR code. A orientação continua disponível em casa.</span><a class='text-link' href='/acao/acuidade-visual/'>Ver um exemplo →</a></li>
-<li><b>Depois</b><strong>O PET volta para contar</strong><span>As famílias dizem, sem se identificar, se conseguiram o atendimento. O PET publica o que respondeu e onde esteve.</span><a class='text-link' href='/alcance/'>Onde o PET já esteve →</a></li>
-</ol></section>
-<p class='cx-nota'>Quem somos: estudantes de Medicina da UFMT, em Cuiabá. <a class='text-link' href='/o-pet/'>Conhecer o PET →</a> O PET Conecta é uma proposta independente, sem vínculo oficial com o PET Medicina UFMT.</p>
-</div>"""
 
 LEVE = f"""<div class='wrap sp-hero'>
 <div class='sp-hero-txt'><span class='eyebrow'>LEVE O PET ATÉ VOCÊ · ESCOLAS, UNIDADES E BAIRROS</span><h1>Leve o PET até você.</h1>
@@ -155,7 +134,6 @@ QR = f"""<div class='wrap page-intro'><span class='eyebrow'>ATENDIMENTO · QR CO
 </div>"""
 
 PAGINAS = [
-    ('atendimento', 'Atendimento', 'Participe de uma ação de saúde, tire uma dúvida ou peça o PET na sua escola ou no seu bairro.', ATENDIMENTO),
     ('qr', 'Veio por um QR code ou link?', 'O que cada papel, cartaz ou link do PET traz, como ler o QR code com o celular e o que fazer se ele não abrir.', QR),
     ('leve-o-pet', 'Leve o PET até você', 'Escolas, unidades de saúde e grupos de bairro podem pedir uma ação de saúde do PET.', LEVE),
     ('acao/acuidade-visual', 'Depois do teste de visão na escola', 'Entenda o papel da triagem de visão, saiba o que fazer se ele pede consulta e conte ao PET como foi.', ACAO),

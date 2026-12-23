@@ -8,6 +8,8 @@
   var erro = document.getElementById('sd-erro');
   var gestBox = document.getElementById('sd-gestante-box');
   var gestInput = document.getElementById('sd-gestante');
+  // Idade digitada na aba Quero aprender: chega preenchida, uma vez so.
+  try { var vinda = sessionStorage.getItem('pet-idade'); if (vinda) { document.getElementById('sd-idade').value = vinda; sessionStorage.removeItem('pet-idade'); } } catch (e) { /* sem armazenamento */ }
 
   var F = {
     cnv: 'Calendário Nacional de Vacinação 2026, Ministério da Saúde',

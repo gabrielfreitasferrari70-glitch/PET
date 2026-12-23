@@ -16,7 +16,7 @@ import asyncio, functools, http.server, json, os, re, sys, threading
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, 'ferramentas', 'telas')
-PRINCIPAIS = ['/', '/projetos/', '/projetos/curso-aph/', '/agenda/', '/comunidade/', '/youtube/', '/aprender/',
+PRINCIPAIS = ['/', '/projetos/', '/projetos/curso-aph/', '/agenda/', '/comunidade/', '/youtube/', '/cuidar-e-aprender/', '/cuidar-e-aprender/aprender/',
               '/aprender/manual-pet/', '/publicacoes/', '/publicacoes/anamnese/', '/publicacoes/anamnese-48/',
               '/o-pet/', '/o-pet/linha-do-tempo/', '/participar/', '/redes/', '/de-jaleco-e-fone/']
 PORTA = 8765

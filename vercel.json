@@ -110,6 +110,26 @@
       "source": "/balancos/pet-em-dois-meses-2026-09.pdf",
       "destination": "/publicacoes/balanco-2026-09/",
       "permanent": true
+    },
+    {
+      "source": "/atendimento",
+      "destination": "/cuidar-e-aprender/",
+      "permanent": false
+    },
+    {
+      "source": "/atendimento/",
+      "destination": "/cuidar-e-aprender/",
+      "permanent": false
+    },
+    {
+      "source": "/aprender",
+      "destination": "/cuidar-e-aprender/aprender/",
+      "permanent": false
+    },
+    {
+      "source": "/aprender/",
+      "destination": "/cuidar-e-aprender/aprender/",
+      "permanent": false
     }
   ],
   "rewrites": [

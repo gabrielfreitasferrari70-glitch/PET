@@ -7,8 +7,8 @@ import glob, html, json, os, re
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECOES = [  # (chave, nome no menu, endereco, prefixos das paginas que pertencem a ela)
-    ('atendimento', 'Atendimento', '/atendimento/', ('atendimento/', 'agenda/', 'acao/', 'comunidade/', 'leve-o-pet/', 'qr/', 'doar/', 'encaminhado/')),
-    ('aprender', 'Aprender', '/aprender/', ('aprender/', 'colecoes/', 'saude-em-dia/', 'fato-ou-fake/', 'de-jaleco-e-fone/', 'voce-perguntou/')),
+    ('cuidar', 'Cuidar e aprender', '/cuidar-e-aprender/', ('cuidar-e-aprender/index.html', 'atendimento/', 'atendimento/', 'agenda/', 'acao/', 'comunidade/', 'leve-o-pet/', 'qr/', 'doar/', 'encaminhado/')),
+    ('aprender', 'Quero aprender', '/cuidar-e-aprender/aprender/', ('cuidar-e-aprender/aprender/', 'aprender/', 'colecoes/', 'saude-em-dia/', 'fato-ou-fake/', 'de-jaleco-e-fone/', 'voce-perguntou/')),
     ('youtube', 'YouTube', '/youtube/', ('youtube/',)),
     ('projetos', 'Projetos', '/projetos/', ('projetos/',)),
     ('seja-petiano', 'Seja um Petiano', '/seja-petiano/', ('seja-petiano/',)),
@@ -29,11 +29,9 @@ def secao(rel):
     return None
 
 
-# Menu de cima: Atendimento, Aprender e Projetos, depois as duas ferramentas mais usadas (acesso direto), YouTube e O PET.
-# A trilha continua seguindo as secoes (Saude em Dia e Fato ou Fake ficam em Inicio > Aprender).
-MENU = [('Atendimento', '/atendimento/', SECOES[0][3]), ('Aprender', '/aprender/', ('aprender/', 'colecoes/', 'de-jaleco-e-fone/', 'voce-perguntou/')),
-        ('Projetos', '/projetos/', ('projetos/',)), ('Saúde em Dia', '/saude-em-dia/', ('saude-em-dia/',)), ('Fato ou Fake', '/fato-ou-fake/', ('fato-ou-fake/',)),
-        ('YouTube', '/youtube/', ('youtube/',)), ('O PET', '/o-pet/', SECOES[5][3]), ('Seja um Petiano', '/seja-petiano/', ('seja-petiano/',))]
+# Menu de cima com 5 itens (dez/2026): Saude em Dia e Fato ou Fake ficam no topo da aba Quero aprender e no rodape.
+MENU = [('Cuidar e aprender', '/cuidar-e-aprender/', SECOES[0][3] + ('cuidar-e-aprender/', 'saude-em-dia/', 'fato-ou-fake/', 'aprender/', 'colecoes/', 'de-jaleco-e-fone/', 'voce-perguntou/')),
+        ('Projetos', '/projetos/', ('projetos/',)), ('YouTube', '/youtube/', ('youtube/',)), ('O PET', '/o-pet/', SECOES[5][3]), ('Seja um Petiano', '/seja-petiano/', ('seja-petiano/',))]
 
 
 def item_atual(rel):
@@ -55,8 +53,8 @@ def celular(q, rel):
     return h + f"<span class={q}menu-sep{q} aria-hidden={q}true{q}></span><a href={q}/comunidade/#temas{q} class={q}menu-sec{q}>Votar em temas</a><button type={q}button{q} class={q}menu-sec{q} data-abrir-leitura>Preferências de leitura</button>"
 
 
-RODAPE = ("<div><h2>Explore</h2><a href='/atendimento/'>Atendimento</a><a href='/agenda/'>Próximas ações</a><a href='/comunidade/?tipo=duvida'>Tirar uma dúvida</a><a href='/doar/'>Doar sangue</a>"
-          "<a href='/aprender/'>Aprender</a><a href='/saude-em-dia/'>Saúde em Dia</a><a href='/fato-ou-fake/'>Fato ou Fake</a>"
+RODAPE = ("<div><h2>Explore</h2><a href='/cuidar-e-aprender/'>Preciso de ajuda</a><a href='/cuidar-e-aprender/aprender/'>Quero aprender</a><a href='/agenda/'>Próximas ações</a><a href='/comunidade/?tipo=duvida'>Tirar uma dúvida</a><a href='/doar/'>Doar sangue</a>"
+          "<a href='/saude-em-dia/'>Saúde em Dia</a><a href='/fato-ou-fake/'>Fato ou Fake</a>"
           "<a href='/youtube/'>YouTube</a><a href='/projetos/'>Projetos</a><a href='/o-pet/'>O PET</a><a href='/publicacoes/'>Jornal e publicações</a>"
           "<a href='/seja-petiano/'>Seja um Petiano</a></div>")
 
