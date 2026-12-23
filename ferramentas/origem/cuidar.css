@@ -1,6 +1,6 @@
 /* Cuidar e aprender: abertura com foto na pagina inicial, bairro, abas e guias. */
-:root { --b-verde: #0e614f; --b-agua: #1ba098; --b-ipe: #f5b921; --b-parede: #fdf0cc; --b-ceu: #e4f4f1; --b-serra: #c3e0d8; --b-chao: #a9d3c4; --b-rua: #4c6a61; --b-vidro: #edf7f4; --b-branco: #fff; --b-tinta: #171a18; --b-veu: #084c3e; }
-html[data-reading-theme="dark"] { --b-verde: #0e614f; --b-agua: #1ba098; --b-ipe: #f5b921; --b-parede: #efe0b4; --b-ceu: #17352e; --b-serra: #21493f; --b-chao: #2c5f50; --b-rua: #22332e; --b-vidro: #dcece7; --b-branco: #fff; --b-tinta: #171a18; --b-veu: #06332a; }
+:root { --b-verde: #0e614f; --b-agua: #1ba098; --b-ipe: #9ad2f5; --b-parede: #e3f2fc; --b-ceu: #cbe7fa; --b-serra: #a3d0d3; --b-chao: #93c9b6; --b-flor: #fff; --b-rua: #4c6a61; --b-vidro: #edf7f4; --b-branco: #fff; --b-tinta: #171a18; --b-veu: #084c3e; }
+html[data-reading-theme="dark"] { --b-verde: #0e614f; --b-agua: #1ba098; --b-ipe: #9ad2f5; --b-parede: #d3e8f7; --b-ceu: #16323f; --b-serra: #1f4a52; --b-chao: #2c5f50; --b-flor: #c4dfef; --b-rua: #22332e; --b-vidro: #dcece7; --b-branco: #fff; --b-tinta: #171a18; --b-veu: #06332a; }
 html[data-reading-theme="dark"] .ca-lista svg { --b-verde: var(--forest); }
 .ca-abas { display: inline-flex; padding: var(--esp-1); border: 2px solid var(--b-verde); border-radius: var(--raio-pill); background: var(--b-branco); }
 .ca-abas a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--toque); padding: 0 var(--esp-5); border-radius: var(--raio-pill); font: 600 16px/1.2 var(--sans); color: var(--b-verde); text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }

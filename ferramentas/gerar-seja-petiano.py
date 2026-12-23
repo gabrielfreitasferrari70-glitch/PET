@@ -5,7 +5,9 @@ Para um novo edital: troque EDICAO, FATOS, REQUISITOS, ETAPAS, NOTA e DOCS e rod
    python3 ferramentas/gerar-seja-petiano.py
 O estado de cada etapa (concluida, agora, em breve) e calculado no navegador pelas datas (seja-petiano.js).
 """
-import html, os, re
+import html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from desenhos import estrada, icone, pessoa
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://pet-conecta.vercel.app'
@@ -100,73 +102,125 @@ PERGUNTAS = [
     ('Perdi este processo. Quando abre o próximo?', 'O PET abre seleção quando há vagas, em geral uma vez por ano. Acompanhe o Instagram do PET e volte a esta página.'),
 ]
 
+# Textos de cada parada da trilha. 'so_aberto' aparece apenas enquanto a etapa esta valendo; 'numeros' sao os destaques.
+PARADAS = {
+    'estudar': {'nome': 'Estudar', 'curta': 'Antes de tudo', 'icone': 'livro', 'titulo': 'Estude o que a prova cobra',
+                'texto': 'A prova cobra o Manual de Orientações Básicas e a legislação do programa. Na entrevista, perguntam o que o PET Medicina fez no ano e como você entraria nisso.',
+                'lista': ['Ler o Manual de Orientações Básicas', 'Ler a legislação do programa', 'Conhecer o que o PET fez no ano', 'Escolher os projetos em que você entraria'],
+                'botoes': [('Abrir o manual', MOB[2]), ('Conhecer os projetos', '#projetos')]},
+    'inscricao': {'nome': 'Inscrição', 'curta': '12 a 16 out', 'icone': 'ficha', 'titulo': 'Separe os documentos', 'prazo': '2026-10-16T23:59:00-04:00',
+                  'texto': 'A inscrição é pelo formulário do edital. Tenha em mãos:', 'lista': ['Documento de identidade e CPF', 'Histórico escolar atualizado (no 1º semestre, o comprovante de matrícula)', 'Currículo Lattes atualizado', 'Anexo I e Anexo II preenchidos'], 'botoes': [('Ler o edital', EDICAO['edital_url'])]},
+    'objetiva': {'nome': 'Prova', 'curta': '5 nov', 'icone': 'prova', 'titulo': 'Prova objetiva', 'prazo': '2026-11-05T18:30:00-04:00',
+                 'numeros': [('20', 'questões de quatro alternativas'), ('1 hora', 'de prova'), ('7 pontos', 'é o mínimo para seguir')],
+                 'texto': 'Cada questão vale 0,5 ponto. Passam os 20 primeiros com pelo menos 7 pontos, e quem empatar na 20ª posição.'},
+    'projeto': {'nome': 'Projeto', 'curta': 'até 5 nov', 'icone': 'projeto', 'titulo': 'Projeto de extensão', 'prazo': '2026-11-05T23:59:00-04:00',
+                'numeros': [('30%', 'da nota final'), ('15', 'candidatos seguem para a entrevista')],
+                'texto': 'Você escreve um projeto de extensão nas normas do Anexo III e envia por e-mail à comissão. O Anexo IV mostra como ele é corrigido.', 'lista': ['Escrever nas normas do Anexo III', 'Conferir com os critérios do Anexo IV', 'Enviar por e-mail à comissão']},
+    'entrevista': {'nome': 'Entrevista', 'curta': '28 nov', 'icone': 'fala', 'titulo': 'Quinze minutos de entrevista', 'prazo': '2026-11-28T13:30:00-04:00',
+                   'tempo': [(3, 'preparar'), (6, 'apresentar o projeto'), (6, 'responder perguntas')],
+                   'texto': 'É a etapa que mais pesa: metade da nota final. A tolerância de atraso é de 3 minutos.', 'lista': ['Montar uma apresentação de 6 minutos', 'Preparar o que dizer sobre os projetos do PET', 'Conferir o seu horário no cronograma'],
+                   'so_aberto': 'Sala 54 da Faculdade de Medicina (CCBSI), campus Cuiabá. Seu horário está no cronograma. Sem pendrive? Envie a apresentação para petmedicina.ufmt@gmail.com até 23h59 da véspera.'},
+    'resultado': {'nome': 'Resultado', 'curta': '5 dez', 'icone': 'jaleco', 'titulo': 'Quem entra no PET',
+                  'numeros': [('3', 'primeiros viram bolsistas'), ('4', 'seguintes ficam classificados'), ('6 meses', 'é a validade da lista')],
+                  'texto': 'Tudo sai no Instagram do PET e entra na pasta de resultados.', 'botoes': [('Ver os resultados', RESULTADOS[2])]},
+}
+
 E = html.escape
+FORA = " target='_blank' rel='noopener noreferrer'"
+fora = lambda u: '' if u[0] in '/#' else FORA
+marca = lambda u: '' if u[0] in '/#' else " <span aria-hidden='true'>↗</span>"
 
 
-def seta(url):
-    return '→' if url.startswith('/') else '↗'
+def botao(txt, url, principal):
+    return f"<a class='tr-botao{'' if principal else ' tr-vazado'}' href='{E(url)}'{fora(url)}>{E(txt)}{marca(url)}</a>"
 
 
-def arquivo(a, grupo=''):
+def arquivo(a):
     tipo, titulo, url, det = a
-    alvo = '' if url.startswith('/') else " target='_blank' rel='noopener noreferrer'"
-    g = f" data-grupo='{grupo}'" if grupo else ''
-    return (f"<li{g}><a class='sp-arq' href='{E(url)}'{alvo}><span class='sp-tipo sp-tipo-{tipo.lower()}'>{tipo}</span>"
-            f"<span class='sp-arq-txt'><strong>{E(titulo)}</strong><small>{E(det)}</small></span><span class='sp-arq-seta' aria-hidden='true'>{seta(url)}</span></a></li>")
+    return (f"<li><a href='{E(url)}'{fora(url)}><span class='tr-tipo'>{tipo if tipo in ('PDF', 'DOC') else tipo.capitalize()}</span>"
+            f"<span><strong>{E(titulo)}</strong><small>{E(det)}</small></span><i aria-hidden='true'>↗</i></a></li>")
 
 
-def etapa(n, e):
-    itens = ''.join(f'<li>{E(i)}</li>' for i in e['itens'])
-    itens = f"<ul class='cx-lista'>{itens}</ul>" if itens else ''
+def parada(n, e):
+    p = PARADAS[e['id']]
+    return (f"<a class='tr-parada' id='aba-{e['id']}' href='#etapa-{e['id']}' data-parada='{e['id']}'><span class='tr-bola'>{icone(p['icone'])}</span>"
+            f"<span class='tr-nome'><strong>{p['nome']}</strong><small>{p['curta']}</small></span></a>")
+
+
+def painel(i, e):
+    p = PARADAS[e['id']]
+    meio = ''
+    if p.get('numeros'):
+        meio += "<ul class='tr-numeros'>" + ''.join(f"<li><b>{E(a)}</b><span>{E(b)}</span></li>" for a, b in p['numeros']) + '</ul>'
+    if p.get('tempo'):
+        meio += "<ol class='tr-tempo'>" + ''.join(f"<li class='tr-t{m}'><b>{m} min</b><span>{E(t)}</span></li>" for m, t in p['tempo']) + '</ol>'
+    if p.get('lista'):
+        meio += "<ul class='tr-docs'>" + ''.join(f"<li>{E(t)}</li>" for t in p['lista']) + '</ul>'
+    if e['id'] == 'entrevista':
+        meio += "<p class='tr-lembra' data-lembra hidden></p>"
+    if p.get('so_aberto'):
+        meio += f"<p class='tr-aberto' data-so-aberto hidden>{E(p['so_aberto'])}</p>"
+    bts = ''.join(botao(t, u, k == 0) for k, (t, u) in enumerate(p.get('botoes', [])))
+    bts = f"<div class='tr-botoes'>{bts}</div>" if bts else ''
     datas = ''.join(f"<li><b>{E(d)}</b><span>{E(t)}</span></li>" for d, t in e.get('datas', []))
-    datas = f"<details class='sp-datas'><summary>Todas as datas desta etapa</summary><ol>{datas}</ol></details>" if datas else ''
-    arqs = ''.join(arquivo(a) for a in e['arquivos'])
-    extra = (f"<a class='sp-destaque' href='{e['extra'][1]}'><span class='sp-destaque-txt'><strong>{E(e['extra'][0])}</strong><small>{E(e['extra'][2])}</small></span>"
-             f"<span class='sp-destaque-seta' aria-hidden='true'>→</span></a>") if e.get('extra') else ''
-    return (f"<li class='sp-passo' id='etapa-{e['id']}' data-inicio='{e['inicio']}' data-fim='{e['fim']}'>"
-            f"<span class='sp-num' aria-hidden='true'>{n}</span><div class='sp-passo-corpo'>"
-            f"<div class='sp-passo-topo'><h3>{E(e['titulo'])}</h3><span class='sp-estado' data-estado></span></div>"
-            f"<p class='sp-quando'>{E(e['quando'])}</p><p>{E(e['texto'])}</p>{itens}"
-            f"<ul class='sp-arqs' aria-label='Arquivos: {E(e['titulo'])}'>{arqs}</ul>{datas}{extra}</div></li>")
+    datas = f"<h3 data-datas-titulo>Como foi em 2026</h3><ol class='tr-datas'>{datas}</ol>" if datas else ''
+    ant, prox = (ETAPAS[i - 1] if i else None), (ETAPAS[i + 1] if i + 1 < len(ETAPAS) else None)
+    nav = (f"<a class='text-link' href='#etapa-{ant['id']}' data-parada='{ant['id']}'>← {PARADAS[ant['id']]['nome']}</a>" if ant else '<span></span>')
+    nav += (f"<a class='text-link' href='#etapa-{prox['id']}' data-parada='{prox['id']}'>{PARADAS[prox['id']]['nome']} →</a>" if prox else '<span></span>')
+    prazo = f" data-prazo='{p['prazo']}'" if p.get('prazo') else ''
+    return (f"<section class='tr-painel' id='etapa-{e['id']}' data-inicio='{e['inicio']}' data-fim='{e['fim']}'{prazo} data-nome='{p['nome']}' aria-labelledby='tt-{e['id']}'>"
+            f"<div class='tr-colunas'><div><h2 id='tt-{e['id']}'>{E(p['titulo'])}</h2><p class='tr-quando' data-quando>{E(e['quando'])}</p><p>{E(p['texto'])}</p>{meio}{bts}</div>"
+            f"<div><h3>Arquivos desta parada</h3><ul class='tr-arqs'>{''.join(arquivo(a) for a in e['arquivos'])}</ul>{datas}</div></div><div class='tr-nav'>{nav}</div></section>")
 
 
-fatos = ''.join(f"<li><b>{E(a)}</b><span>{E(b)}</span></li>" for a, b in FATOS)
-req = ''.join(f'<li>{E(r)}</li>' for r in REQUISITOS)
-passos = ''.join(etapa(i + 1, e) for i, e in enumerate(ETAPAS))
-nota = ''.join(f"<li><span class='sp-peso-barra sp-peso-{p}' aria-hidden='true'></span><b>{p * 10}%</b><span>{E(a)} · {E(b)} <small>peso {p}</small></span></li>" for a, b, p in NOTA)
+grupos = [('Edital e anexos', [EDITAL, ANEXO1, ANEXO2, ANEXO3, ANEXO4]), ('Material de estudo', [MOB, ESTUDO, CENAPET, MEC_MANUAL, MEC_LEIS]),
+          ('Resultados publicados', [CRONO, ETAPA3, ETAPA3_PARCIAL, ETAPA2, ETAPA2_NOTAS, GABARITO, INSCR_POS, INSCR, RESULTADOS])]
+total = sum(len(l) for _, l in grupos)
+docs = ''.join(f"<div><h3>{E(n)}</h3><ul class='tr-arqs'>{''.join(arquivo(a) for a in l)}</ul></div>" for n, l in grupos)
+antes = ''.join(f"<div><h3>{a}</h3><ul class='tr-arqs'>{''.join(arquivo(x) for x in l)}</ul></div>" for a, l in ANTERIORES)
+faq = ''.join(f"<details class='tr-abre'><summary>{E(q)}</summary><p>{E(r)}</p></details>" for q, r in PERGUNTAS)
+# Projetos em destaque: os dados saem de projetos-dados.json; 'grupo' e o interesse usado no filtro.
+GRUPOS_PROJ = [('escolas', 'Crianças e escolas'), ('doacao', 'Doação'), ('arte', 'Arte e acolhimento'), ('com', 'Comunicação'), ('aulas', 'Aulas e palestras')]
+ORDEM_PROJ = [('acuidade-visual', 'escolas'), ('trote-solidario', 'doacao'), ('arte-na-veia', 'arte'), ('de-jaleco-e-fone', 'com'), ('curso-aph', 'aulas'), ('cartas-coracao', 'arte'), ('saude-sexual', 'aulas'),
+              ('12-e-30', 'arte'), ('petnews', 'com'), ('jornal-anamnese', 'com'), ('cadastro-do-bem', 'doacao'), ('tarjapet', 'aulas'), ('menstruacao', 'escolas'), ('papo-cabeca', 'escolas')]
+DADOS = json.load(open(os.path.join(RAIZ, 'projetos-dados.json'), encoding='utf-8'))
+DADOS['de-jaleco-e-fone'] = {'nome': 'De Jaleco e Fone', 'status': 'Podcast', 'resumo': 'O podcast do PET: saúde em pauta, em conversas para ouvir no seu ritmo.', 'url': '/de-jaleco-e-fone/'}
+DADOS['jornal-anamnese'] = {'nome': 'Jornal Anamnese', 'status': 'Desde 2012', 'resumo': 'O jornal dos petianos, com edições para buscar por tema ou ano.', 'url': '/publicacoes/anamnese/'}
+DADOS['curso-aph']['nome'] = 'Curso de APH'
+def passos(k):
+    l = DADOS[k].get('passos', [])[:3]
+    return "<ol class='tr-passos' hidden>" + ''.join(f'<li>{E(x)}</li>' for x in l) + '</ol>' if l else ''
 
-grupos = [('edital', 'Edital e anexos', [EDITAL, ANEXO1, ANEXO2, ANEXO3, ANEXO4]),
-          ('estudo', 'Material de estudo', [MOB, ESTUDO, CENAPET, MEC_MANUAL, MEC_LEIS]),
-          ('resultados', 'Resultados publicados', [CRONO, ETAPA3, ETAPA3_PARCIAL, ETAPA2, ETAPA2_NOTAS, GABARITO, INSCR_POS, INSCR, RESULTADOS])]
-filtros = "<button type='button' class='sp-filtro' aria-pressed='true' data-filtro=''>Todos</button>" + ''.join(
-    f"<button type='button' class='sp-filtro' aria-pressed='false' data-filtro='{g}'>{E(n)} <span>{len(l)}</span></button>" for g, n, l in grupos)
-docs = ''.join(f"<section class='sp-doc-grupo' data-grupo='{g}' aria-labelledby='sp-g-{g}'><h3 id='sp-g-{g}'>{E(n)}</h3><ul class='sp-arqs'>{''.join(arquivo(a) for a in l)}</ul></section>" for g, n, l in grupos)
-antes = ''.join(f"<details class='sp-ano'><summary><b>{a}</b><span>{len(l)} {'arquivo' if len(l) == 1 else 'arquivos'}</span></summary><ul class='sp-arqs'>{''.join(arquivo(x) for x in l)}</ul></details>" for a, l in ANTERIORES)
-faq = ''.join(f"<details class='sp-faq'><summary>{E(q)}</summary><p>{E(r)}</p></details>" for q, r in PERGUNTAS)
 
-CORPO = f"""<div class='wrap sp-hero'>
-<div class='sp-hero-txt'><span class='eyebrow'>{E(EDICAO['nome']).upper()} · {E(EDICAO['edital'])}</span><h1>Seja um Petiano.</h1>
-<p class='intro-description'>Tudo do processo seletivo do PET Medicina UFMT em um lugar só: quem pode entrar, cada etapa com o arquivo certo e os resultados já publicados.</p>
-<ul class='sp-fatos'>{fatos}</ul>
-<div class='sp-acoes'><a class='button' href='{EDICAO['edital_url']}' target='_blank' rel='noopener noreferrer'>Ler o edital <span aria-hidden='true'>↗</span></a><a class='button secondary' href='#documentos'>Todos os arquivos <span aria-hidden='true'>↓</span></a></div></div>
-<aside class='sp-agora' aria-labelledby='sp-agora-t' data-agora><span class='eyebrow'>AGORA NO PROCESSO</span><h2 id='sp-agora-t' data-agora-titulo>Etapa III · Entrevista</h2>
-<p class='sp-agora-quando' data-agora-quando>28 de novembro, a partir das 13h30</p><p data-agora-texto>Sala 54 da Faculdade de Medicina (CCBSI), no horário de cada candidato na ata.</p>
-<a class='button' href='#etapa-entrevista' data-agora-link>Ver esta etapa <span aria-hidden='true'>↓</span></a>
-<ol class='sp-linha' aria-label='Andamento das etapas'>{''.join(f"<li data-linha='{e['id']}'><span>{E(e['titulo'].split(' · ')[-1])}</span></li>" for e in ETAPAS)}</ol></aside>
-</div>
-<div class='wrap sp'>
-<section class='sp-sec' aria-labelledby='sp-req'><h2 id='sp-req'>Quem pode se inscrever</h2><ul class='sp-req'>{req}</ul></section>
-<section class='sp-sec' aria-labelledby='sp-passos'><h2 id='sp-passos'>Passo a passo</h2><p class='sp-sub'>Da preparação ao resultado final, com os arquivos de cada etapa logo abaixo dela.</p><ol class='sp-passos'>{passos}</ol></section>
-<section class='sp-sec sp-nota' aria-labelledby='sp-nota-t'><div><h2 id='sp-nota-t'>Como a nota final é calculada</h2><p>Cada etapa vale de 0 a 10. A nota final é a média ponderada: a entrevista pesa metade.</p>
-<p class='sp-formula'>Nota final = (E1 × 2 + E2 × 3 + E3 × 5) ÷ 10</p><p class='sp-sub'>Empate: primeiro quem tem 60 anos ou mais, depois quem está no semestre mais avançado, depois quem é mais velho.</p></div><ul class='sp-pesos'>{nota}</ul><form class='sp-calc' data-calc novalidate><div class='sp-calc-topo'><h3>Teste a sua</h3><p>Digite suas notas de 0 a 10 e veja a nota final. Nada é enviado ou guardado.</p></div><div class='sp-calc-campos'><label><span>Etapa I · prova <small>peso 2</small></span><input type='number' inputmode='decimal' min='0' max='10' step='0.1' name='e1' placeholder='0 a 10'></label><label><span>Etapa II · projeto <small>peso 3</small></span><input type='number' inputmode='decimal' min='0' max='10' step='0.1' name='e2' placeholder='0 a 10'></label><label><span>Etapa III · entrevista <small>peso 5</small></span><input type='number' inputmode='decimal' min='0' max='10' step='0.1' name='e3' placeholder='0 a 10'></label><div class='sp-calc-res' aria-live='polite'><span>Nota final</span><output name='nf' data-calc-nota>–</output><small data-calc-aviso>Preencha as três notas.</small></div></div></form></section>
-<section class='sp-sec' id='documentos' aria-labelledby='sp-docs'><h2 id='sp-docs'>Todos os arquivos</h2><p class='sp-sub'>Cada item abre direto o arquivo no Drive do PET.</p>
-<div class='sp-filtros' role='group' aria-label='Filtrar arquivos'>{filtros}</div><div class='sp-docs'>{docs}</div></section>
-<section class='sp-sec' aria-labelledby='sp-antes'><h2 id='sp-antes'>Edições anteriores</h2><p class='sp-sub'>Editais e resultados de outros anos, para entender como a seleção costuma ser.</p><div class='sp-anos'>{antes}</div></section>
-<section class='sp-sec' aria-labelledby='sp-faq-t'><h2 id='sp-faq-t'>Perguntas frequentes</h2><div class='sp-faqs'>{faq}</div></section>
-<section class='cx-sec cx-dica' aria-labelledby='sp-duvida'><div><span class='eyebrow'>DÚVIDAS SOBRE A SELEÇÃO</span><h2 id='sp-duvida'>Fale com a comissão do PET</h2><p>Dúvidas sobre o edital vão direto para a comissão de seleção, pelo e-mail <b>{EDICAO['email']}</b>. As publicações oficiais saem no Instagram do PET.</p></div>
-<div class='sp-acoes'><a class='button' href='mailto:{EDICAO['email']}'>Mandar e-mail <span aria-hidden='true'>↗</span></a><a class='button secondary' href='https://www.instagram.com/petmedicina.ufmt/' target='_blank' rel='noopener noreferrer'>Instagram do PET <span aria-hidden='true'>↗</span></a></div></section>
+proj_url = lambda k: DADOS[k].get('url', f'/projetos/{k}/')
+mural = ''.join(f"<li data-grupo='{g}'><a href='{proj_url(k)}' data-proj='{k}'><img src='/assets/capas/{k}.svg' alt='' width='1600' height='900' loading='lazy'><strong>{E(DADOS[k]['nome'])}</strong><span>{E(DADOS[k]['resumo'])}</span><small>{E(DADOS[k]['status'])}</small></a>{passos(k)}<button type='button' class='tr-guarda' data-guarda='{k}' aria-pressed='false'>Guardar</button></li>" for k, g in ORDEM_PROJ)
+filtro = "<button type='button' aria-pressed='true' data-interesse=''>Todos</button>" + ''.join(f"<button type='button' aria-pressed='false' data-interesse='{g}'>{n}</button>" for g, n in GRUPOS_PROJ) + "<button type='button' aria-pressed='false' data-interesse='guardados' hidden>Guardados <span data-quantos></span></button>"
+projetos = (f"<section class='tr-proj' id='projetos' aria-labelledby='tr-proj-t'><div class='wrap'><div class='tr-proj-cab'><div><h2 id='tr-proj-t'>Em qual projeto você se vê?</h2><p>A entrevista pergunta o que o PET fez no ano e como você entraria nisso. Guarde os que combinam com você e volte a eles antes da entrevista.</p></div></div>"
+            f"<div class='tr-filtro' role='group' aria-label='Filtrar projetos por interesse'>{filtro}</div>"
+            f"<div class='tr-vitrine'><div class='tr-palco' data-palco></div><div><ul class='tr-mural' data-mural>{mural}</ul><a class='tr-botao tr-linha' href='/projetos/'>Ver todos os projetos, ano a ano</a></div></div></div></section>")
+pessoa_svg = "<svg class='tr-pessoa' viewBox='-18 -98 36 100' aria-hidden='true' focusable='false'>" + pessoa(0, 0, '#c98d62', '#2c1d15', 'var(--b-agua)', '#26332e', jaleco=True, longo=True) + '</svg>'
+
+CORPO = f"""<div class='tr-pagina'><div class='tr-topo'><div class='wrap tr-cab'><div><h1>Seja um Petiano</h1><p data-situacao>A seleção 2027.1 terminou. Dá para começar a se preparar para a próxima.</p></div>
+<div class='tr-botoes'><a class='tr-botao' href='#posso' data-acao>Quem pode se inscrever</a><a class='tr-botao tr-vazado' href='#projetos'>Conhecer os projetos</a></div></div></div>
+<div class='tr-rolo' data-rolo><div class='tr-cena'><svg class='tr-fundo' viewBox='0 36 1200 200' preserveAspectRatio='none' aria-hidden='true' focusable='false'>{estrada()}</svg>
+<nav class='tr-paradas' aria-label='Etapas do processo seletivo'>{''.join(parada(i, e) for i, e in enumerate(ETAPAS))}</nav>{pessoa_svg}</div></div>
+<div class='wrap tr-paineis'>{''.join(painel(i, e) for i, e in enumerate(ETAPAS))}</div>
+{projetos}
+<section class='tr-convite' aria-labelledby='tr-conv'><div class='wrap'><div><h2 id='tr-conv'>O que muda quando você entra</h2><p>Você participa de projetos de ensino, pesquisa e extensão com o grupo, junto com o curso de Medicina.</p></div><ul class='tr-fatos'>{''.join(f"<li><b>{E(a)}</b><span>{E(b)}</span></li>" for a, b in FATOS[1:])}</ul></div></section>
+<div class='wrap'>
+<section class='tr-posso' id='posso' aria-labelledby='tr-posso-t'><div><h2 id='tr-posso-t'>Quem pode se inscrever</h2><p>Estas são as regras do edital 2027.1. Elas podem mudar no próximo, então confira sempre o documento oficial.</p>{botao('Ler o edital', EDICAO['edital_url'], False)}</div>
+<div><ul class='tr-regras'>{''.join(f'<li>{E(r)}</li>' for r in REQUISITOS)}</ul></div></section>
+<section class='tr-nota' id='nota' aria-labelledby='tr-nota-t'><div><h2 id='tr-nota-t'>Calcule a sua nota</h2><p>Arraste para ver quanto cada etapa pesa. Nada é enviado nem guardado.</p>
+<form data-calc><label for='n-e1'><span>Prova <small>vale 20%</small></span><output data-v='e1'>8,0</output></label><input id='n-e1' name='e1' type='range' min='0' max='10' step='0.5' value='8'>
+<label for='n-e2'><span>Projeto <small>vale 30%</small></span><output data-v='e2'>8,0</output></label><input id='n-e2' name='e2' type='range' min='0' max='10' step='0.1' value='8'>
+<label for='n-e3'><span>Entrevista <small>vale 50%</small></span><output data-v='e3'>8,0</output></label><input id='n-e3' name='e3' type='range' min='0' max='10' step='0.1' value='8'></form></div>
+<div class='tr-placar'><p class='tr-final'><b data-nota>8,00</b> <span>de 10</span></p><div class='tr-barra' aria-hidden='true'><i data-b='e1'></i><i data-b='e2'></i><i data-b='e3'></i></div><p data-conta>Prova 1,60 + projeto 2,40 + entrevista 4,00</p><p data-aviso role='status'>A classificação depende das notas dos outros candidatos.</p><p class='tr-empate'>Empate: primeiro quem tem 60 anos ou mais, depois quem está no semestre mais avançado, depois quem é mais velho.</p></div></section>
+<section class='tr-fim' aria-labelledby='tr-fim-t'><h2 id='tr-fim-t'>Arquivos</h2>
+<details class='tr-abre' id='documentos'><summary>Todos os arquivos da seleção 2027.1 <small>{total} arquivos</small></summary><div class='tr-grupos'>{docs}</div></details>
+<details class='tr-abre'><summary>Seleções anteriores <small>2022 a 2024</small></summary><div class='tr-grupos'>{antes}</div></details></section>
+<section class='tr-duvidas' aria-labelledby='tr-cont'><div class='tr-contato'><h2 id='tr-cont'>Ficou com dúvida sobre a seleção?</h2><p>Escreva para a comissão: <b>{EDICAO['email']}</b></p><div class='tr-botoes'><a class='tr-botao' href='mailto:{EDICAO['email']}'>Mandar e-mail <span aria-hidden='true'>↗</span></a>{botao('Instagram do PET', 'https://www.instagram.com/petmedicina.ufmt/', False)}</div></div><div>{faq}</div></section>
 <p class='cx-nota'>O PET Conecta é uma proposta independente, sem vínculo oficial com o PET Medicina UFMT. Em caso de diferença, vale o edital publicado pela UFMT e pelo PET.</p>
-</div>"""
+</div></div>"""
 
 with open(os.path.join(RAIZ, 'participar', 'index.html'), encoding='utf-8', newline='') as f:
     base = re.sub(r"\?v=[0-9a-f]{10}", '', f.read())
